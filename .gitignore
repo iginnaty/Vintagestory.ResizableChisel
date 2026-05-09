@@ -1,4 +1,4 @@
-*.slnx
 bin/*
 obj/*
 \.*
+*.slnx
