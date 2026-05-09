@@ -1,5 +1,9 @@
 {
-  "resizechisel-dialog-title": "ResizeChiselDialog",
-  "resizechisel-dialog-preset-label": "hello world!",
-  "resizechisel-dialog-preset-option-plane": "WAH"
+  "dialog-title": "Resize Chisel Cursor",
+  "dialog-preset-label": "Preset",
+  "dialog-preset-option-plane": "Plane",
+  "dialog-axis-x": "Width",
+  "dialog-axis-y": "Height",
+  "dialog-axis-z": "Depth",
+  "unit-voxel": "Voxels"
 }

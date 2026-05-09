@@ -4,35 +4,42 @@ using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
 using Vintagestory.API.MathTools;
+using System.Collections.Generic;
+using System;
+using VSSurvivalMod.Systems.ChiselModes;
+using Vintagestory.GameContent;
 
 namespace ChiselCursorSize.Gui
 {
     public class ResizeChiselDialog : Vintagestory.API.Client.GuiDialog
     {
         public static readonly string KeyCode = "resizechiselcursor";
-        private static readonly double DefaultWidth = 120.0d;
         public override string ToggleKeyCombinationCode => KeyCode;
+
+        private static readonly double DefaultLabelWidth = 80.0d;
+        private static readonly double DefaultDropdownWidth = 160.0d;
+        private static readonly double DefaultSliderWidth = 200.0d;
+        private static readonly double DefaultLineHeight = 1.5d * Vintagestory.API.Client.GuiStyle.ElementToDialogPadding;
 
         public ResizeChiselDialog(Vintagestory.API.Client.ICoreClientAPI api)
             : base(api)
         {
+        }
+
+        public override void OnGuiOpened()
+        {
             this.SetupDialog();
         }
 
-        private void BuildDrowpdown(string labelKey, string[] ids, string[] values, Vec2d origin, SelectionChangedDelegate callback)
+        private void BuildDrowpdown(string labelText, string[] ids, string[] values, ElementBounds origin, SelectionChangedDelegate callback)
         {
             Vintagestory.API.Client.GuiElementStaticText label = new(
                 this.SingleComposer.Api,
-                Lang.Get(labelKey),
+                labelText,
                 EnumTextOrientation.Right,
-                ElementBounds
-                    .Fixed(
-                        origin.X,
-                        origin.Y,
-                        0,
-                        Vintagestory.API.Client.GuiStyle.ElementToDialogPadding
-                    )
-                    .WithFixedWidth(ResizeChiselDialog.DefaultWidth)
+                origin
+                    .FlatCopy()
+                    .WithFixedWidth(ResizeChiselDialog.DefaultLabelWidth)
                 ,
                 CairoFont.WhiteSmallText()
             );
@@ -41,11 +48,11 @@ namespace ChiselCursorSize.Gui
                 this.SingleComposer.Api,
                 ids,
                 values,
-                0,
+                -1,
                 callback,
                 label.Bounds
-                    .RightCopy(Vintagestory.API.Client.GuiStyle.ElementToDialogPadding)
-                    .WithFixedWidth(ResizeChiselDialog.DefaultWidth)
+                    .RightCopy(Vintagestory.API.Client.GuiStyle.ElementToDialogPadding, 0)
+                    .WithFixedWidth(ResizeChiselDialog.DefaultDropdownWidth)
                 ,
                 CairoFont.WhiteSmallText(),
                 false
@@ -55,34 +62,22 @@ namespace ChiselCursorSize.Gui
             this.SingleComposer.AddInteractiveElement(dropdown);
         }
 
-        private void BuildSlider(string labelKey, Vec2d origin, ActionConsumable<int> callback)
+        private void BuildSlider(string labelText, ElementBounds origin, ActionConsumable<int> callback)
         {
             ElementBounds
-                labelBounds = ElementBounds
-                    .Fixed((int)origin.X, (int)origin.Y)
-                    .WithFixedWidth(ResizeChiselDialog.DefaultWidth),
+                labelBounds = origin
+                    .FlatCopy()
+                    .WithFixedWidth(ResizeChiselDialog.DefaultLabelWidth),
                 sliderBounds = labelBounds
-                    .RightCopy(15, 1)
-                    .WithFixedWidth(1.5d * ResizeChiselDialog.DefaultWidth),
-                buttonBounds = sliderBounds
-                    .RightCopy(15, -4)
-                    .WithFixedSize(Vintagestory.API.Client.GuiStyle.ElementToDialogPadding, Vintagestory.API.Client.GuiStyle.ElementToDialogPadding)
-                    .WithFixedPadding(4, 4)
+                    .RightCopy(15, 0)
+                    .WithFixedWidth(1.5d * ResizeChiselDialog.DefaultSliderWidth)
             ;
 
             Vintagestory.API.Client.GuiElementStaticText label = new(
                 this.SingleComposer.Api,
-                Lang.Get(labelKey),
+                labelText,
                 EnumTextOrientation.Right,
-                ElementBounds
-                    .Fixed(
-                        origin.X,
-                        origin.Y,
-                        0,
-                        Vintagestory.API.Client.GuiStyle.ElementToDialogPadding
-                    )
-                    .WithFixedWidth(ResizeChiselDialog.DefaultWidth)
-                ,
+                labelBounds,
                 CairoFont.WhiteSmallText()
             );
 
@@ -92,16 +87,19 @@ namespace ChiselCursorSize.Gui
                 sliderBounds
             );
 
-            this.SingleComposer.AddStaticElement(label);
-            this.SingleComposer.AddInteractiveElement(slider);
+            slider.SetValues(1, 1, 16, 1, " " + Lang.Get("chiselcursorsize:unit-voxel"));
+
+            this.SingleComposer.AddStaticElement(label, null);
+            this.SingleComposer.AddInteractiveElement(slider, null);
         }
+
 
         private void SetupDialog()
         {
             Vintagestory.API.Client.ElementBounds
                 dialogBounds = Vintagestory.API.Client.ElementStdBounds.AutosizedMainDialog
                     .WithAlignment(Vintagestory.API.Client.EnumDialogArea.CenterMiddle),
-                contentBounds = ElementBounds.Fixed(0, 40, 300, 100),
+                contentBounds = ElementBounds.Fixed(0, 40, 500, 200),
                 backgroundBounds = Vintagestory.API.Client.ElementBounds.Fill
                     .WithFixedPadding(Vintagestory.API.Client.GuiStyle.ElementToDialogPadding)
             ;
@@ -109,28 +107,47 @@ namespace ChiselCursorSize.Gui
             backgroundBounds.BothSizing = Vintagestory.API.Client.ElementSizing.FitToChildren;
             backgroundBounds.WithChildren(contentBounds);
 
-            //Using the composer will actually create the dialog itself using the bounds supplied.
-            this.SingleComposer = this.capi.Gui.CreateCompo(Lang.Get("resizechisel-dialog-title"), dialogBounds)
-                //add the background...
+            this.SingleComposer = this.capi.Gui.CreateCompo("chiselcursorsize-dialog", dialogBounds)
                 .AddShadedDialogBG(backgroundBounds)
-                //now the title bar... We also need to register an event for when the X is clicked on the UI menu.
-                .AddDialogTitleBar("Resize Chisel Cursor", OnTitleBarCloseClicked)
+                .AddDialogTitleBar(Lang.Get("chiselcursorsize:dialog-title"), OnTitleBarCloseClicked)
             ;
 
-            string[] dropdownCodes = { "ab" };
-            string[] dropdownLabels = { "resizechisel-dialog-preset-option-plane" };
+            string[] dropdownCodes = { "plane" };
+            string[] dropdownLabels = { Lang.Get("chiselcursorsize:dialog-preset-option-plane") };
 
+            ElementBounds cursorPosition = ElementBounds
+                .Fixed(
+                    Vintagestory.API.Client.GuiStyle.ElementToDialogPadding,
+                    Vintagestory.API.Client.GuiStyle.TitleBarHeight + Vintagestory.API.Client.GuiStyle.ElementToDialogPadding,
+                    0,
+                    Vintagestory.API.Client.GuiStyle.ElementToDialogPadding
+                )
+            ;
+            
             this.BuildDrowpdown(
-                "resizechisel-dialog-preset-label",
+                Lang.Get("chiselcursorsize:dialog-preset-label"),
                 dropdownCodes,
                 dropdownLabels,
-                this.GetLineCoords(1),
-                new SelectionChangedDelegate(this.OnSelectPreset)
+                cursorPosition,
+                new SelectionChangedDelegate(this.OnPresetSelect)
             );
+            cursorPosition = cursorPosition.BelowCopy(0, ResizeChiselDialog.DefaultLineHeight);
             this.BuildSlider(
-                "resizechisel-dialog-axis-x",
-                this.GetLineCoords(2),
-                new ActionConsumable<int>(OnNewSliderValue)
+                Lang.Get("chiselcursorsize:dialog-axis-x"),
+                cursorPosition,
+                (ActionConsumable<int>)this.OnXSliderNewValue
+            );
+            cursorPosition = cursorPosition.BelowCopy(0, ResizeChiselDialog.DefaultLineHeight);
+            this.BuildSlider(
+                Lang.Get("chiselcursorsize:dialog-axis-y"),
+                cursorPosition,
+                (ActionConsumable<int>)this.OnYSliderNewValue
+            );
+            cursorPosition = cursorPosition.BelowCopy(0, ResizeChiselDialog.DefaultLineHeight);
+            this.BuildSlider(
+                Lang.Get("chiselcursorsize:dialog-axis-z"),
+                cursorPosition,
+                (ActionConsumable<int>)this.OnZSliderNewValue
             );
 
             this.SingleComposer.Compose();
@@ -141,22 +158,26 @@ namespace ChiselCursorSize.Gui
             TryClose();
         }
 
-        private void OnSelectPreset(string code, bool selected)
+        private void OnPresetSelect(string code, bool selected)
         {
             return;
         }
 
-        private bool OnNewSliderValue(int value)
+        private bool OnXSliderNewValue(int newValue)
         {
-            return false;
+            ChiselCursorSize.Core.ChiselState.CursorSize.X = newValue;
+            return true;
+        }
+        private bool OnYSliderNewValue(int newValue)
+        {
+            ChiselCursorSize.Core.ChiselState.CursorSize.Y = newValue;
+            return true;
+        }
+        private bool OnZSliderNewValue(int newValue)
+        {
+            ChiselCursorSize.Core.ChiselState.CursorSize.Z = newValue;
+            return true;
         }
 
-        private Vec2d GetLineCoords(int line)
-        {
-            return new Vec2d(
-                Vintagestory.API.Client.GuiStyle.ElementToDialogPadding,
-                Vintagestory.API.Client.GuiStyle.ElementToDialogPadding * line + Vintagestory.API.Client.GuiStyle.TitleBarHeight
-            );
-        }
     }
 }

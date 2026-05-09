@@ -1,4 +1,5 @@
-﻿using System.Linq.Expressions;
+﻿using ChiselCursorSize.ChiselSystem;
+using System.Linq.Expressions;
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
 
@@ -11,18 +12,17 @@ namespace ChiselCursorSize
 
         [System.Diagnostics.CodeAnalysis.AllowNull]
         private HarmonyLib.Harmony harmony;
+
+        public static ResizableChiselSystem ChiselState { get; private set; } = new();
+
         // Called on server and client
-        // Useful for registering block/entity classes on both sides
         public override void Start(Vintagestory.API.Common.ICoreAPI api)
         {
             base.Start(api);
-            api.World.Logger.Event("#### Starting '{0}' ####", Mod.Info.Name);
-            // Mod.Logger.Notification("Hello from template mod: " + api.Side);
         }
 
         public override void AssetsFinalize(ICoreAPI api)
         {
-            base.AssetsFinalize(api);
             api.World.Logger.Event("#### '{0}' Loaded ####", Mod.Info.Name);
         }
 
@@ -34,7 +34,7 @@ namespace ChiselCursorSize
         {
             api.Input.RegisterHotKey(
                 ChiselCursorSize.Gui.ResizeChiselDialog.KeyCode,
-                "wah",
+                "chiselcursorsize-dialog-open",
                 Vintagestory.API.Client.GlKeys.R,
                 Vintagestory.API.Client.HotkeyType.GUIOrOtherControls
             );
