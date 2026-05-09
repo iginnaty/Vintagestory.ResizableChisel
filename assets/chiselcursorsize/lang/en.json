@@ -5,5 +5,8 @@
   "dialog-axis-x": "Width",
   "dialog-axis-y": "Height",
   "dialog-axis-z": "Depth",
-  "unit-voxel": "Voxels"
+  "unit-voxel": "Voxels",
+  "ui-action-label": "Custom Size",
+  "error-cursor-sizelimit": "Too big",
+  "error-cursor-insufficientmaterial": "Out of materials! Add more to continue adding voxels"
 }

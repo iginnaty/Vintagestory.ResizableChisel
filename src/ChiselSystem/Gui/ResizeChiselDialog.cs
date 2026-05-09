@@ -9,11 +9,12 @@ using System;
 using VSSurvivalMod.Systems.ChiselModes;
 using Vintagestory.GameContent;
 
-namespace ChiselCursorSize.Gui
+namespace ChiselCursorSize.ChiselSystem.Gui
 {
     public class ResizeChiselDialog : Vintagestory.API.Client.GuiDialog
     {
         public static readonly string KeyCode = "resizechiselcursor";
+        public static readonly Vintagestory.API.Client.GlKeys HotKey = Vintagestory.API.Client.GlKeys.R;
         public override string ToggleKeyCombinationCode => KeyCode;
 
         private static readonly double DefaultLabelWidth = 80.0d;
@@ -21,9 +22,19 @@ namespace ChiselCursorSize.Gui
         private static readonly double DefaultSliderWidth = 200.0d;
         private static readonly double DefaultLineHeight = 1.5d * Vintagestory.API.Client.GuiStyle.ElementToDialogPadding;
 
+        private Vec3i CursorSize = new( 8, 8, 8 );
+
+        private Vintagestory.API.Common.ActionConsumable<Vec3i> CursorSizeChageEvent;
+
         public ResizeChiselDialog(Vintagestory.API.Client.ICoreClientAPI api)
             : base(api)
         {
+            this.CursorSizeChageEvent = ((Vec3i cursorSize) => { return false; });
+        }
+
+        public void LoadCursorSize(Vintagestory.API.MathTools.Vec3i defaultState)
+        {
+            this.CursorSize.Set(defaultState);
         }
 
         public override void OnGuiOpened()
@@ -62,7 +73,7 @@ namespace ChiselCursorSize.Gui
             this.SingleComposer.AddInteractiveElement(dropdown);
         }
 
-        private void BuildSlider(string labelText, ElementBounds origin, ActionConsumable<int> callback)
+        private void BuildSlider(string labelText, ElementBounds origin, ActionConsumable<int> callback, int currentValue = 1)
         {
             ElementBounds
                 labelBounds = origin
@@ -87,7 +98,7 @@ namespace ChiselCursorSize.Gui
                 sliderBounds
             );
 
-            slider.SetValues(1, 1, 16, 1, " " + Lang.Get("chiselcursorsize:unit-voxel"));
+            slider.SetValues(currentValue, 1, 16, 1, " " + Lang.Get("chiselcursorsize:unit-voxel"));
 
             this.SingleComposer.AddStaticElement(label, null);
             this.SingleComposer.AddInteractiveElement(slider, null);
@@ -135,19 +146,22 @@ namespace ChiselCursorSize.Gui
             this.BuildSlider(
                 Lang.Get("chiselcursorsize:dialog-axis-x"),
                 cursorPosition,
-                (ActionConsumable<int>)this.OnXSliderNewValue
+                (ActionConsumable<int>)this.OnXSliderNewValue,
+                this.CursorSize.X
             );
             cursorPosition = cursorPosition.BelowCopy(0, ResizeChiselDialog.DefaultLineHeight);
             this.BuildSlider(
                 Lang.Get("chiselcursorsize:dialog-axis-y"),
                 cursorPosition,
-                (ActionConsumable<int>)this.OnYSliderNewValue
+                (ActionConsumable<int>)this.OnYSliderNewValue,
+                this.CursorSize.Y
             );
             cursorPosition = cursorPosition.BelowCopy(0, ResizeChiselDialog.DefaultLineHeight);
             this.BuildSlider(
                 Lang.Get("chiselcursorsize:dialog-axis-z"),
                 cursorPosition,
-                (ActionConsumable<int>)this.OnZSliderNewValue
+                (ActionConsumable<int>)this.OnZSliderNewValue,
+                this.CursorSize.Z
             );
 
             this.SingleComposer.Compose();
@@ -165,19 +179,23 @@ namespace ChiselCursorSize.Gui
 
         private bool OnXSliderNewValue(int newValue)
         {
-            ChiselCursorSize.Core.ChiselState.CursorSize.X = newValue;
-            return true;
+            this.CursorSize.X = newValue;
+            return this.CursorSizeChageEvent(this.CursorSize);
         }
         private bool OnYSliderNewValue(int newValue)
         {
-            ChiselCursorSize.Core.ChiselState.CursorSize.Y = newValue;
-            return true;
+            this.CursorSize.Y = newValue;
+            return this.CursorSizeChageEvent(this.CursorSize);
         }
         private bool OnZSliderNewValue(int newValue)
         {
-            ChiselCursorSize.Core.ChiselState.CursorSize.Z = newValue;
-            return true;
+            this.CursorSize.Z = newValue;
+            return this.CursorSizeChageEvent(this.CursorSize);
         }
 
+        public void RegisterCursorSizeChangeListener(Vintagestory.API.Common.ActionConsumable<Vec3i> callback)
+        {
+            this.CursorSizeChageEvent = callback;
+        }
     }
 }

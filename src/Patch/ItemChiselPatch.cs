@@ -1,65 +1,82 @@
-﻿namespace ChiselCursorSize.Patch
+﻿using System;
+using System.Linq;
+using System.Net.Sockets;
+using Vintagestory.API.Client;
+using Vintagestory.API.Common;
+using Vintagestory.API.Config;
+using Vintagestory.API.Server;
+using Vintagestory.API.Util;
+using Vintagestory.GameContent;
+using VSSurvivalMod.Systems.ChiselModes;
+
+namespace ChiselCursorSize.ChiselSystem.Patch
 {
     [HarmonyLib.HarmonyPatch(typeof(Vintagestory.GameContent.ItemChisel))]
     internal static class ItemChiselPatch
     {
-        private static Vintagestory.API.Client.SkillItem CreateSkillItem(Vintagestory.API.Common.ICoreAPI api, Vintagestory.API.Common.AssetLocation code, string langKey, VSSurvivalMod.Systems.ChiselModes.ChiselMode mode, bool enabled = true, string iconCode = "")
-        {
-            Vintagestory.API.Client.SkillItem item = new Vintagestory.API.Client.SkillItem
-            {
-                Code = code,
-                Name = Vintagestory.API.Config.Lang.Get(langKey, System.Array.Empty<object>()),
-                Data = mode,
-                Enabled = enabled
-            };
-
-            if (api is Vintagestory.API.Client.ICoreClientAPI)
-            {
-                if (iconCode == null)
-                {
-                    return item.WithIcon(
-                       (Vintagestory.API.Client.ICoreClientAPI)api,
-                        ((VSSurvivalMod.Systems.ChiselModes.ChiselMode)item.Data)
-                            .DrawAction((Vintagestory.API.Client.ICoreClientAPI)api)
-                    );
-                }
-
-                return item.WithIcon(
-                    (Vintagestory.API.Client.ICoreClientAPI)api,
-                    iconCode
-                );
-            }
-
-            return item;
-        }
-
         [HarmonyLib.HarmonyPrefix]
         [HarmonyLib.HarmonyPatch("OnLoaded")]
-        private static bool OnLoaded(Vintagestory.GameContent.ItemChisel __instance, Vintagestory.API.Common.ICoreAPI api)
+        private static bool OnLoaded(ItemChisel __instance, Vintagestory.API.Common.ICoreAPI api)
         {
-            Vintagestory.API.Common.CollectibleBehavior[] behaviors = __instance.CollectibleBehaviors;
-            for (uint behaviorIndex = 0; behaviorIndex < behaviors.Length; ++behaviorIndex)
+            for (uint behaviorIndex = 0; behaviorIndex < __instance.CollectibleBehaviors.Length; ++behaviorIndex)
             {
-                behaviors[behaviorIndex].OnLoaded(api);
+                __instance.CollectibleBehaviors[behaviorIndex].OnLoaded(api);
             }
-            __instance.ToolModes = Vintagestory.API.Util.ObjectCacheUtil.GetOrCreate<Vintagestory.API.Client.SkillItem[]>(
+
+            __instance.ToolModes = ObjectCacheUtil.GetOrCreate<SkillItem[]>(
                 api,
                 "chiselToolModes",
-                (Vintagestory.API.Util.CreateCachableObjectDelegate<Vintagestory.API.Client.SkillItem[]>)(
-                    () => (Vintagestory.API.Client.SkillItem[])(object)new Vintagestory.API.Client.SkillItem[1] {
-                        CreateSkillItem(api, "1size", "1x1x1", new VSSurvivalMod.Systems.ChiselModes.OneByChiselMode())
+                (CreateCachableObjectDelegate<SkillItem[]>)(
+                    () => (SkillItem[])(object)new SkillItem[8]
+                    {
+                        CreateSkillItem("1size", Lang.Get("1x1x1"), (ChiselMode)new OneByChiselMode()),
+                        CreateSkillItem("2size", Lang.Get("2x2x2"), (ChiselMode)new TwoByChiselMode()),
+                        CreateSkillItem("4size", Lang.Get("4x4x4"), (ChiselMode)new FourByChiselMode()),
+                        CreateSkillItem("8size", Lang.Get("8x8x8"), (ChiselMode)new EightByChiselModeData()),
+                        CreateSkillItem("resizable", Lang.Get("chiselcursorsize:ui-action-label"), (ChiselMode)new ChiselCursorSize.Patch.CustomSizeChiselMode()),
+                        CreateSkillItem("rotate", Lang.Get("Rotate"), (ChiselMode)new RotateChiselMode()),
+                        CreateSkillItem("flip", Lang.Get("Flip"), (ChiselMode)new FlipChiselMode()),
+                        CreateSkillItem("rename", Lang.Get("Set name"), (ChiselMode)new RenameChiselMode())
                     }
                 )
             );
 
-            Vintagestory.API.Client.SkillItem addMaterial = new Vintagestory.API.Client.SkillItem
+            SkillItem addMaterial = new()
             {
-                Code = "addmat",
-                Name = Vintagestory.API.Config.Lang.Get("chisel-addmat", System.Array.Empty<object>()),
+                Code = new AssetLocation("addmat"),
+                Name = Lang.Get("chisel-addmat"),
                 Enabled = false
             };
+            if (api is ICoreClientAPI)
+            {
+                addMaterial.WithIcon((ICoreClientAPI)api, "plus");
+            }
             HarmonyLib.Traverse.Create(__instance).Field("addMatItem").SetValue(addMaterial);
+
             return false;
+            SkillItem CreateSkillItem(string actionCode, string actionName, ChiselMode selectMode, string letterIcon = "", bool enabled = true)
+            {
+                SkillItem action = new()
+                {
+                    Code = new AssetLocation(actionCode),
+                    Name = actionName,
+                    Data = selectMode,
+                    Enabled = enabled
+                };
+
+                if (!(api is ICoreClientAPI))
+                {
+                    return action;
+                }
+                else if (letterIcon != "")
+                {
+                    return action.WithLetterIcon((ICoreClientAPI)api, letterIcon);
+                }
+                else
+                {
+                    return action.WithIcon((ICoreClientAPI)api, ((ChiselMode)action.Data).DrawAction((ICoreClientAPI)api));
+                }
+            }
         }
     }
 }
