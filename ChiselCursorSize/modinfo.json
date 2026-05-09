@@ -1,0 +1,14 @@
+{
+    "$schema": "https://moddbcdn.vintagestory.at/schema/modinfo.latest.json",
+    "type": "Code",
+    "modid": "chiselcursorsize",
+    "name": "Chisel Cursor Size",
+    "authors": [
+        "EmiBLT"
+    ],
+    "description": "Recomp of Darkbrook's Better Chisel",
+    "version": "1.0.0",
+    "dependencies": {
+        "game": "1.22.0"
+    }
+}
