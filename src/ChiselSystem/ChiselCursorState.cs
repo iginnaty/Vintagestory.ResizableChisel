@@ -4,7 +4,7 @@
     {
         private Vintagestory.API.Client.ICoreClientAPI ClientAPI;
         private ChiselCursorSize.ChiselSystem.Gui.ResizeChiselDialog PlayerDialog;
-        private ChiselCursorSize.ChiselSystem.Cursor.ResizableCursor Cursor = new();
+        private ChiselCursorSize.ChiselSystem.Cursor.PrismaticCursor Cursor = new();
 
         public ChiselCursorState(Vintagestory.API.Client.ICoreClientAPI api)
         {
@@ -54,7 +54,7 @@
             return true;
         }
 
-        public ChiselCursorSize.ChiselSystem.Cursor.ResizableCursor GetCursor()
+        public ChiselCursorSize.ChiselSystem.Cursor.PrismaticCursor GetCursor()
         {
             return this.Cursor;
         }

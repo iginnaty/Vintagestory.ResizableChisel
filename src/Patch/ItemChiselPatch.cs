@@ -33,7 +33,7 @@ namespace ChiselCursorSize.ChiselSystem.Patch
                         CreateSkillItem("2size", Lang.Get("2x2x2"), (ChiselMode)new TwoByChiselMode()),
                         CreateSkillItem("4size", Lang.Get("4x4x4"), (ChiselMode)new FourByChiselMode()),
                         CreateSkillItem("8size", Lang.Get("8x8x8"), (ChiselMode)new EightByChiselModeData()),
-                        CreateSkillItem("resizable", Lang.Get("chiselcursorsize:ui-action-label"), (ChiselMode)new ChiselCursorSize.Patch.CustomSizeChiselMode()),
+                        CreateSkillItem("resizable", Lang.Get("chiselcursorsize:ui-action-label"), (ChiselMode)new ChiselCursorSize.Patch.PrismaticChiselMode()),
                         CreateSkillItem("rotate", Lang.Get("Rotate"), (ChiselMode)new RotateChiselMode()),
                         CreateSkillItem("flip", Lang.Get("Flip"), (ChiselMode)new FlipChiselMode()),
                         CreateSkillItem("rename", Lang.Get("Set name"), (ChiselMode)new RenameChiselMode())
