@@ -2,10 +2,10 @@
 {
     public class ClientState : ResizableChisel.State.BaseState
     {
-        private ResizableChisel.Gui.Dialog PlayerDialog;
-        private readonly Vintagestory.API.Client.ICoreClientAPI ClientAPI;
-        private readonly Vintagestory.API.Client.IClientNetworkChannel Connection;
-        private ResizableChisel.Cursor.ChiselSelection ChiselCursor;
+        protected ResizableChisel.Gui.Dialog PlayerDialog;
+        protected readonly Vintagestory.API.Client.ICoreClientAPI ClientAPI;
+        protected readonly Vintagestory.API.Client.IClientNetworkChannel Connection;
+        protected ResizableChisel.Cursor.ChiselCursor Cursor;
 
         public override Vintagestory.API.Common.ICoreAPI GetAPI()
         {
@@ -20,12 +20,13 @@
                 .RegisterChannel(ResizableChisel.Mod.ModID)
                 .RegisterMessageType<ResizableChisel.Net.Packet.Cursor>()
             ;
+            this.Cursor = new();
         }
 
-        public bool SetCursor(ResizableChisel.Cursor.ChiselSelection cursor)
+        public bool SetCursor(ResizableChisel.Cursor.ChiselCursor cursor)
         {
-            this.ChiselCursor = cursor;
-            this.Connection.SendPacket<ResizableChisel.Net.Packet.Cursor>(ResizableChisel.Net.Packet.FromChisel(cursor, cursor, 0));
+            this.Cursor = cursor;
+            this.Connection.SendPacket<ResizableChisel.Net.Packet.Cursor>(ResizableChisel.Net.Packet.FromChisel(cursor));
             return true;
         }
 
@@ -34,7 +35,7 @@
             this.InitializeDialogSystem();
         }
 
-        private void InitializeDialogSystem()
+        protected void InitializeDialogSystem()
         {
             this.ClientAPI.Input.RegisterHotKey(
                 ResizableChisel.Gui.Dialog.ToggleKeyCode,
@@ -51,7 +52,7 @@
             this.PlayerDialog.RegisterCursorSizeChangeListener(this.LogChange);
         }
 
-        private bool OnGuiKeyCombination(Vintagestory.API.Client.KeyCombination keyCombo)
+        protected bool OnGuiKeyCombination(Vintagestory.API.Client.KeyCombination keyCombo)
         {
             if (this.PlayerDialog.IsOpened())
             {
@@ -59,14 +60,16 @@
             }
             else
             {
+                this.PlayerDialog.UpdateCursorState(this.Cursor);
                 this.PlayerDialog.TryOpen();
             }
             return true;
         }
 
-        public bool LogChange(Vintagestory.API.MathTools.Vec3i updatedValues)
+        public bool LogChange(ResizableChisel.Cursor.ChiselCursor cursor)
         {
-            ClientAPI.ShowChatMessage($"Value: ({updatedValues.X},{updatedValues.Y},{updatedValues.Z})");
+            ClientAPI.ShowChatMessage(cursor.ToString());
+            this.SetCursor(cursor);
             return true;
         }
     }

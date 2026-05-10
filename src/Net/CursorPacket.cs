@@ -1,4 +1,6 @@
 ﻿
+using static ResizableChisel.Net.Packet;
+
 namespace ResizableChisel.Net
 {
     public static class Packet {
@@ -36,27 +38,45 @@ namespace ResizableChisel.Net
             public bool SnapToGrid { get; init; }
         }
 
-        public static ResizableChisel.Net.Packet.Cursor FromChisel(
-            ResizableChisel.Cursor.ChiselSelection selection,
-            Vintagestory.API.MathTools.Vec3i position,
-            int mode
-        )
+        public static ResizableChisel.Net.Packet.Cursor FromChisel(ResizableChisel.Cursor.ChiselCursor cursor)
         {
             ResizableChisel.Net.Packet.Cursor packet = new()
             {
-                Mode = mode,
-                ID = 0,
-                SizeX = selection.X,
-                SizeY = selection.Y,
-                SizeZ = selection.Z,
-                PositionX = position.X,
-                PositionY = position.Y,
-                PositionZ = position.Z,
-                AutoRotate = selection.AutoRotate,
-                SnapToGrid = selection.SnapToGrid
+                Mode = (int)cursor.Mode,
+                SizeX = cursor.Selection.X,
+                SizeY = cursor.Selection.Y,
+                SizeZ = cursor.Selection.Z,
+                PositionX = cursor.Position.X,
+                PositionY = cursor.Position.Y,
+                PositionZ = cursor.Position.Z,
+                AutoRotate = cursor.AutoRotate,
+                SnapToGrid = cursor.SnapToGrid
             };
 
             return packet;
+        }
+
+        public static ResizableChisel.Cursor.ChiselCursor ToCursor(ResizableChisel.Net.Packet.Cursor packet)
+        {
+            ResizableChisel.Cursor.ChiselCursor cursor = new()
+            {
+                Selection = {
+                    X = packet.SizeX,
+                    Y = packet.SizeY,
+                    Z = packet.SizeZ
+                },
+                Position =
+                {
+                    X = packet.PositionX,
+                    Y = packet.PositionY,
+                    Z = packet.PositionZ
+                },
+                Mode = (Vintagestory.API.Common.EnumChiselMode)packet.Mode,
+                AutoRotate = packet.AutoRotate,
+                SnapToGrid = packet.SnapToGrid
+            };
+
+            return cursor;
         }
     }
 }

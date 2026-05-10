@@ -1,4 +1,6 @@
-﻿namespace ResizableChisel
+﻿using HarmonyLib;
+
+namespace ResizableChisel
 {
     public class Mod : Vintagestory.API.Common.ModSystem
     {
@@ -36,6 +38,14 @@
 
             ResizableChisel.Mod.ClientState = new ResizableChisel.State.ClientState(api);
             ResizableChisel.Mod.ClientState.InitializeClient();
+        }
+
+        public override void Dispose()
+        {
+            if (this.harmony != null)
+            {
+                this.harmony.UnpatchAll(ResizableChisel.Mod.ModID);
+            }
         }
     }
 }
