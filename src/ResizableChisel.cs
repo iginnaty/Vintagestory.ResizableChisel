@@ -1,16 +1,10 @@
-﻿namespace ChiselCursorSize
+﻿namespace ResizableChisel
 {
-    public class Core : Vintagestory.API.Common.ModSystem
+    public class Mod : Vintagestory.API.Common.ModSystem
     {
-        [System.Diagnostics.CodeAnalysis.AllowNull]
-        ChiselCursorSize.ChiselSystem.Gui.ResizeChiselDialog dialog;
-
-        [System.Diagnostics.CodeAnalysis.AllowNull]
-        private HarmonyLib.Harmony harmony;
-
-        [System.Diagnostics.CodeAnalysis.AllowNull]
-        public ChiselCursorSize.ChiselCursorState ChiselCursor;
-
+        public static readonly string Key = "resizablechisel";
+        private HarmonyLib.Harmony? harmony;
+        private ResizableChisel.ResizableChiselState? ModState;
 
         // Called on server and client
         public override void Start(Vintagestory.API.Common.ICoreAPI api)
@@ -20,7 +14,7 @@
 
         public override void AssetsFinalize(Vintagestory.API.Common.ICoreAPI api)
         {
-            api.World.Logger.Event("#### '{0}' Loaded ####", Mod.Info.Name);
+            api.World.Logger.Event("# '{0}' Loaded", Mod.Info.Name);
         }
 
         public override void StartServerSide(Vintagestory.API.Server.ICoreServerAPI api)
@@ -31,8 +25,8 @@
 
         public override void StartClientSide(Vintagestory.API.Client.ICoreClientAPI api)
         {
-            this.ChiselCursor = new ChiselCursorSize.ChiselCursorState(api);
-            this.ChiselCursor.InitializeClient();
+            this.ModState = new ResizableChisel.ResizableChiselState(api);
+            this.ModState.InitializeClient();
             this.harmony = new HarmonyLib.Harmony(this.Mod.Info.ModID);
             harmony.PatchAll();
         }

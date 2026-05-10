@@ -1,0 +1,9 @@
+{
+  "dialog-title": "Resize Chisel Cursor",
+  "dialog-preset-option-plane": "Plane",
+  "dialog-preset-label": "Presets",
+  "dialog-axis-x": "Width",
+  "dialog-axis-y": "Height",
+  "dialog-axis-z": "Depth",
+  "unit-voxel": "Voxels"
+}

@@ -1,12 +1,12 @@
 {
   "type": "Code",
-  "modid": "chiselcursorsize",
-  "name": "Chisel Cursor Size",
+  "modid": "resizablechisel",
+  "name": "Resizable Chisel Cursor",
   "authors": [
     "EmiBLT"
   ],
   "description": "Recomp of Darkbrook's Better Chisel",
-  "version": "1.0.0",
+  "version": "0.1.0-rc.1",
   "dependencies": {
     "game": "1.22.0"
   }

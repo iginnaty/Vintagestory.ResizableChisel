@@ -1,35 +1,25 @@
-﻿using ChiselCursorSize.ChiselSystem;
-using System.Linq;
-using Vintagestory.API.Client;
-using Vintagestory.API.Common;
-using Vintagestory.API.Config;
-using Vintagestory.API.MathTools;
-using System.Collections.Generic;
-using System;
-using VSSurvivalMod.Systems.ChiselModes;
-using Vintagestory.GameContent;
-
-namespace ChiselCursorSize.ChiselSystem.Gui
+﻿
+namespace ResizableChisel.Gui
 {
-    public class ResizeChiselDialog : Vintagestory.API.Client.GuiDialog
+    public class Dialog : Vintagestory.API.Client.GuiDialog
     {
-        public static readonly string KeyCode = "resizechiselcursor";
         public static readonly Vintagestory.API.Client.GlKeys HotKey = Vintagestory.API.Client.GlKeys.R;
-        public override string ToggleKeyCombinationCode => KeyCode;
+        public static string ToggleKeyCode = ResizableChisel.Mod.Key + "-opendialog";
+        public override string ToggleKeyCombinationCode => ResizableChisel.Gui.Dialog.ToggleKeyCode;
 
         private static readonly double DefaultLabelWidth = 80.0d;
         private static readonly double DefaultDropdownWidth = 160.0d;
         private static readonly double DefaultSliderWidth = 200.0d;
         private static readonly double DefaultLineHeight = 1.5d * Vintagestory.API.Client.GuiStyle.ElementToDialogPadding;
 
-        private Vec3i CursorSize = new( 8, 8, 8 );
+        private Vintagestory.API.MathTools.Vec3i CursorSize = new( 8, 8, 8 );
 
-        private Vintagestory.API.Common.ActionConsumable<Vec3i> CursorSizeChageEvent;
+        private Vintagestory.API.Common.ActionConsumable<Vintagestory.API.MathTools.Vec3i> CursorSizeChageEvent;
 
-        public ResizeChiselDialog(Vintagestory.API.Client.ICoreClientAPI api)
+        public Dialog(Vintagestory.API.Client.ICoreClientAPI api)
             : base(api)
         {
-            this.CursorSizeChageEvent = ((Vec3i cursorSize) => { return false; });
+            this.CursorSizeChageEvent = ((Vintagestory.API.MathTools.Vec3i cursorSize) => { return false; });
         }
 
         public void LoadCursorSize(Vintagestory.API.MathTools.Vec3i defaultState)
@@ -42,17 +32,17 @@ namespace ChiselCursorSize.ChiselSystem.Gui
             this.SetupDialog();
         }
 
-        private void BuildDrowpdown(string labelText, string[] ids, string[] values, ElementBounds origin, SelectionChangedDelegate callback)
+        private void BuildDrowpdown(string labelText, string[] ids, string[] values, Vintagestory.API.Client.ElementBounds origin, Vintagestory.API.Client.SelectionChangedDelegate callback)
         {
             Vintagestory.API.Client.GuiElementStaticText label = new(
                 this.SingleComposer.Api,
                 labelText,
-                EnumTextOrientation.Right,
+                Vintagestory.API.Client.EnumTextOrientation.Right,
                 origin
                     .FlatCopy()
-                    .WithFixedWidth(ResizeChiselDialog.DefaultLabelWidth)
+                    .WithFixedWidth(ResizableChisel.Gui.Dialog.DefaultLabelWidth)
                 ,
-                CairoFont.WhiteSmallText()
+                Vintagestory.API.Client.CairoFont.WhiteSmallText()
             );
 
             Vintagestory.API.Client.GuiElementDropDown dropdown = new(
@@ -63,9 +53,9 @@ namespace ChiselCursorSize.ChiselSystem.Gui
                 callback,
                 label.Bounds
                     .RightCopy(Vintagestory.API.Client.GuiStyle.ElementToDialogPadding, 0)
-                    .WithFixedWidth(ResizeChiselDialog.DefaultDropdownWidth)
+                    .WithFixedWidth(ResizableChisel.Gui.Dialog.DefaultDropdownWidth)
                 ,
-                CairoFont.WhiteSmallText(),
+                Vintagestory.API.Client.CairoFont.WhiteSmallText(),
                 false
             );
 
@@ -73,32 +63,32 @@ namespace ChiselCursorSize.ChiselSystem.Gui
             this.SingleComposer.AddInteractiveElement(dropdown);
         }
 
-        private void BuildSlider(string labelText, ElementBounds origin, ActionConsumable<int> callback, int currentValue = 1)
+        private void BuildSlider(string labelText, Vintagestory.API.Client.ElementBounds origin, Vintagestory.API.Common.ActionConsumable<int> callback, int currentValue = 1)
         {
-            ElementBounds
+            Vintagestory.API.Client.ElementBounds
                 labelBounds = origin
                     .FlatCopy()
-                    .WithFixedWidth(ResizeChiselDialog.DefaultLabelWidth),
+                    .WithFixedWidth(ResizableChisel.Gui.Dialog.DefaultLabelWidth),
                 sliderBounds = labelBounds
                     .RightCopy(15, 0)
-                    .WithFixedWidth(1.5d * ResizeChiselDialog.DefaultSliderWidth)
+                    .WithFixedWidth(1.5d * ResizableChisel.Gui.Dialog.DefaultSliderWidth)
             ;
 
             Vintagestory.API.Client.GuiElementStaticText label = new(
                 this.SingleComposer.Api,
                 labelText,
-                EnumTextOrientation.Right,
+                Vintagestory.API.Client.EnumTextOrientation.Right,
                 labelBounds,
-                CairoFont.WhiteSmallText()
+                Vintagestory.API.Client.CairoFont.WhiteSmallText()
             );
 
-            GuiElementSlider slider = new(
+            Vintagestory.API.Client.GuiElementSlider slider = new(
                 this.SingleComposer.Api,
                 callback,
                 sliderBounds
             );
 
-            slider.SetValues(currentValue, 1, 16, 1, " " + Lang.Get("chiselcursorsize:unit-voxel"));
+            slider.SetValues(currentValue, 1, 16, 1, " " + Vintagestory.API.Config.Lang.Get(ResizableChisel.Mod.Key + ":unit-voxel"));
 
             this.SingleComposer.AddStaticElement(label, null);
             this.SingleComposer.AddInteractiveElement(slider, null);
@@ -110,7 +100,7 @@ namespace ChiselCursorSize.ChiselSystem.Gui
             Vintagestory.API.Client.ElementBounds
                 dialogBounds = Vintagestory.API.Client.ElementStdBounds.AutosizedMainDialog
                     .WithAlignment(Vintagestory.API.Client.EnumDialogArea.CenterMiddle),
-                contentBounds = ElementBounds.Fixed(0, 40, 500, 200),
+                contentBounds = Vintagestory.API.Client.ElementBounds.Fixed(0, 40, 500, 200),
                 backgroundBounds = Vintagestory.API.Client.ElementBounds.Fill
                     .WithFixedPadding(Vintagestory.API.Client.GuiStyle.ElementToDialogPadding)
             ;
@@ -118,15 +108,14 @@ namespace ChiselCursorSize.ChiselSystem.Gui
             backgroundBounds.BothSizing = Vintagestory.API.Client.ElementSizing.FitToChildren;
             backgroundBounds.WithChildren(contentBounds);
 
-            this.SingleComposer = this.capi.Gui.CreateCompo("chiselcursorsize-dialog", dialogBounds)
-                .AddShadedDialogBG(backgroundBounds)
-                .AddDialogTitleBar(Lang.Get("chiselcursorsize:dialog-title"), OnTitleBarCloseClicked)
-            ;
+            this.SingleComposer = this.capi.Gui.CreateCompo(ResizableChisel.Mod.Key + "-dialog", dialogBounds);
+            Vintagestory.API.Client.GuiComposerHelpers.AddShadedDialogBG(this.SingleComposer, backgroundBounds);
+            Vintagestory.API.Client.GuiComposerHelpers.AddDialogTitleBar(this.SingleComposer, Vintagestory.API.Config.Lang.Get(ResizableChisel.Mod.Key + ":dialog-title"), OnTitleBarCloseClicked);
 
             string[] dropdownCodes = { "plane" };
-            string[] dropdownLabels = { Lang.Get("chiselcursorsize:dialog-preset-option-plane") };
+            string[] dropdownLabels = { Vintagestory.API.Config.Lang.Get(ResizableChisel.Mod.Key + ":dialog-preset-option-plane") };
 
-            ElementBounds cursorPosition = ElementBounds
+            Vintagestory.API.Client.ElementBounds cursorPosition = Vintagestory.API.Client.ElementBounds
                 .Fixed(
                     Vintagestory.API.Client.GuiStyle.ElementToDialogPadding,
                     Vintagestory.API.Client.GuiStyle.TitleBarHeight + Vintagestory.API.Client.GuiStyle.ElementToDialogPadding,
@@ -136,31 +125,31 @@ namespace ChiselCursorSize.ChiselSystem.Gui
             ;
             
             this.BuildDrowpdown(
-                Lang.Get("chiselcursorsize:dialog-preset-label"),
+                Vintagestory.API.Config.Lang.Get(ResizableChisel.Mod.Key + ":dialog-preset-label"),
                 dropdownCodes,
                 dropdownLabels,
                 cursorPosition,
-                new SelectionChangedDelegate(this.OnPresetSelect)
+                new Vintagestory.API.Client.SelectionChangedDelegate(this.OnPresetSelect)
             );
-            cursorPosition = cursorPosition.BelowCopy(0, ResizeChiselDialog.DefaultLineHeight);
+            cursorPosition = cursorPosition.BelowCopy(0, ResizableChisel.Gui.Dialog.DefaultLineHeight);
             this.BuildSlider(
-                Lang.Get("chiselcursorsize:dialog-axis-x"),
+                Vintagestory.API.Config.Lang.Get(ResizableChisel.Mod.Key + ":dialog-axis-x"),
                 cursorPosition,
-                (ActionConsumable<int>)this.OnXSliderNewValue,
+                (Vintagestory.API.Common.ActionConsumable<int>)this.OnXSliderNewValue,
                 this.CursorSize.X
             );
-            cursorPosition = cursorPosition.BelowCopy(0, ResizeChiselDialog.DefaultLineHeight);
+            cursorPosition = cursorPosition.BelowCopy(0, ResizableChisel.Gui.Dialog.DefaultLineHeight);
             this.BuildSlider(
-                Lang.Get("chiselcursorsize:dialog-axis-y"),
+                Vintagestory.API.Config.Lang.Get(ResizableChisel.Mod.Key + ":dialog-axis-y"),
                 cursorPosition,
-                (ActionConsumable<int>)this.OnYSliderNewValue,
+                (Vintagestory.API.Common.ActionConsumable<int>)this.OnYSliderNewValue,
                 this.CursorSize.Y
             );
-            cursorPosition = cursorPosition.BelowCopy(0, ResizeChiselDialog.DefaultLineHeight);
+            cursorPosition = cursorPosition.BelowCopy(0, ResizableChisel.Gui.Dialog.DefaultLineHeight);
             this.BuildSlider(
-                Lang.Get("chiselcursorsize:dialog-axis-z"),
+                Vintagestory.API.Config.Lang.Get(ResizableChisel.Mod.Key + ":dialog-axis-z"),
                 cursorPosition,
-                (ActionConsumable<int>)this.OnZSliderNewValue,
+                (Vintagestory.API.Common.ActionConsumable<int>)this.OnZSliderNewValue,
                 this.CursorSize.Z
             );
 
@@ -193,7 +182,7 @@ namespace ChiselCursorSize.ChiselSystem.Gui
             return this.CursorSizeChageEvent(this.CursorSize);
         }
 
-        public void RegisterCursorSizeChangeListener(Vintagestory.API.Common.ActionConsumable<Vec3i> callback)
+        public void RegisterCursorSizeChangeListener(Vintagestory.API.Common.ActionConsumable<Vintagestory.API.MathTools.Vec3i> callback)
         {
             this.CursorSizeChageEvent = callback;
         }
