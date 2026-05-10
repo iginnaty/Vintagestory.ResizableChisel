@@ -12,19 +12,14 @@ namespace ResizableChisel.Gui
         private static readonly double DefaultSliderWidth = 200.0d;
         private static readonly double DefaultLineHeight = 1.5d * Vintagestory.API.Client.GuiStyle.ElementToDialogPadding;
 
-        private Vintagestory.API.MathTools.Vec3i CursorSize = new( 8, 8, 8 );
+        private ResizableChisel.Cursor.ChiselSelection CursorSize = new(8);
 
-        private Vintagestory.API.Common.ActionConsumable<Vintagestory.API.MathTools.Vec3i> CursorSizeChageEvent;
+        private Vintagestory.API.Common.ActionConsumable<ResizableChisel.Cursor.ChiselSelection> CursorSizeChageEvent;
 
-        public Dialog(Vintagestory.API.Client.ICoreClientAPI api)
-            : base(api)
+        public Dialog(Vintagestory.API.Client.ICoreClientAPI clientAPI)
+            : base(clientAPI)
         {
-            this.CursorSizeChageEvent = ((Vintagestory.API.MathTools.Vec3i cursorSize) => { return false; });
-        }
-
-        public void LoadCursorSize(Vintagestory.API.MathTools.Vec3i defaultState)
-        {
-            this.CursorSize.Set(defaultState);
+            this.CursorSizeChageEvent = ((ResizableChisel.Cursor.ChiselSelection cursorSize) => { return false; });
         }
 
         public override void OnGuiOpened()
@@ -182,7 +177,7 @@ namespace ResizableChisel.Gui
             return this.CursorSizeChageEvent(this.CursorSize);
         }
 
-        public void RegisterCursorSizeChangeListener(Vintagestory.API.Common.ActionConsumable<Vintagestory.API.MathTools.Vec3i> callback)
+        public void RegisterCursorSizeChangeListener(Vintagestory.API.Common.ActionConsumable<ResizableChisel.Cursor.ChiselSelection> callback)
         {
             this.CursorSizeChageEvent = callback;
         }
